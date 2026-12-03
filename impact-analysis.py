@@ -69,9 +69,22 @@ def analyze(search_value, root=ROOT, output_dir=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("component_or_cve", nargs="+")
+    parser.add_argument("component_or_cve", nargs="*")
+    parser.add_argument("--polarion-evidence", type=Path, help="Inspect a completed Polarion evidence package without associating it with a mission assertion")
     parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args(argv)
+    if args.polarion_evidence is not None:
+        if args.component_or_cve:
+            parser.error('Evidence inspection cannot infer a component/mission assertion association')
+        try:
+            from polarion_evidence import inspect_polarion_package
+            print(json.dumps(inspect_polarion_package(args.polarion_evidence), indent=2))
+            return 0
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            print(f'Cannot inspect Polarion evidence: {error}', file=sys.stderr)
+            return 2
+    if not args.component_or_cve:
+        parser.error('Provide a component/CVE or --polarion-evidence PACKAGE_DIRECTORY')
     try:
         path, output = analyze(" ".join(args.component_or_cve), output_dir=args.output_dir)
     except (OSError, ValueError, KeyError, TypeError) as error:

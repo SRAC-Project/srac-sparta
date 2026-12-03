@@ -96,3 +96,26 @@ The recorded [AI-assisted file review](benchmarks/observations/ai-assisted-revie
 is a single familiar-case observation with additional catalog checks and
 tool/model latency. Its 42 seconds is not a human manual-review baseline and
 must not be converted into a speedup or savings percentage.
+
+## Polarion evidence inspection (evaluation adapter)
+
+With Python 3.10+, run:
+
+```powershell
+python impact-analysis.py --polarion-evidence C:/exports/reader-run1
+```
+
+This mode accepts a completed Polarion exporter format 0.3 directory with
+completion protocol 1. It independently verifies the completion marker, manifest,
+all five files, payload digest, and agreement between source views. It rejects
+staging directories and incomplete or altered packages. No exporter modules or
+Polarion credentials are needed.
+
+The result preserves source identity, ordinary approvals, links (including access
+limitations), coverage, and unknown signature information as engineering evidence.
+It does not import mission assertions, assign safety relevance, infer component
+associations, validate electronic signatures, or establish external SRAC schema
+conformance. This is a bounded source-artifact inspection integration; operational
+interoperability remains subject to evaluation. Existing component lookup is unchanged.
+
+Run `python -m unittest discover -s tests -v` for consumer tests.
